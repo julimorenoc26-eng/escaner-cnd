@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Escáner QR Offline - CND</title>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+        body { margin: 0; background: #f1f5f9; color: #1e293b; padding-bottom: 40px; }
+        header { background: linear-gradient(135deg, #0f3d6e, #1e5ea8); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+        header h1 { margin: 0; font-size: 1.05rem; }
+        .badge { background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+        .container { max-width: 540px; margin: 14px auto; padding: 0 12px; }
+        .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; }
+        #reader { width: 100%; border-radius: 8px; overflow: hidden; background: #000; }
+        .btn { border: none; border-radius: 8px; padding: 10px 14px; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+        .btn-primary { background: #0f3d6e; color: #fff; }
+        .btn-ok { background: #16a34a; color: #fff; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .btn-muted { background: #e2e8f0; color: #334155; }
+        .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        .btn-row .btn { flex: 1; }
+        label { display: block; font-size: 0.74rem; font-weight: 700; color: #475569; text-transform: uppercase; margin: 8px 0 3px; }
+        input, select { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.9rem; }
+        .item { border-bottom: 1px solid #e2e8f0; padding: 10px 0; font-size: 0.85rem; }
+        .item:last-child { border-bottom: none; }
+        .item strong { color: #0f3d6e; }
+        .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: #e0f2fe; color: #075985; }
+        .msg { padding: 8px 10px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; margin-top: 8px; display: none; }
+        .msg.ok { background: #dcfce7; color: #166534; display: block; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>📷 Escáner Offline · CND</h1>
+    <span class="badge" id="contadorBadge">0 escaneados</span>
+</header>
+
+<div class="container">
+    <!-- Escáner de cámara -->
+    <div class="card">
+        <div id="reader"></div>
+        <div class="btn-row">
+            <button class="btn btn-primary" id="btnIniciar" onclick="iniciarCamara()">▶ Iniciar cámara</button>
+            <button class="btn btn-muted" id="btnDetener" onclick="detenerCamara()" style="display:none;">⏹ Detener</button>
+        </div>
+        <div id="aviso" class="msg"></div>
+    </div>
+
+    <!-- Datos del último escaneo o ingreso manual -->
+    <div class="card">
+        <h3 style="margin:0 0 6px; font-size:0.95rem; color:#0f3d6e;">📝 Última lectura / Guardar equipo</h3>
+        <input type="hidden" id="f_token">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+                <label>Bien Nacional</label>
+                <input type="text" id="f_bien" placeholder="Ej: 7-01-337">
+            </div>
+            <div>
+                <label>Serial</label>
+                <input type="text" id="f_serial" placeholder="Ej: ABC12345">
+            </div>
+        </div>
+        <label>Condición encontrada</label>
+        <select id="f_condicion">
+            <option value="">-- Mantener actual --</option>
+            <option value="Operativo">Operativo</option>
+            <option value="En Mantenimiento">En Mantenimiento</option>
+            <option value="Dañado">Dañado</option>
+            <option value="Desincorporado">Desincorporado</option>
+        </select>
+        <label>Nota / Observación (opcional)</label>
+        <input type="text" id="f_nota" placeholder="Ej: Verificado en sitio, sin cable de poder...">
+        <button class="btn btn-ok" style="width:100%; margin-top:10px;" onclick="guardarEnCola()">➕ Guardar en la cola local</button>
+    </div>
+
+    <!-- Lista acumulada y exportación -->
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h3 style="margin:0; font-size:0.95rem; color:#0f3d6e;">📦 Cola local</h3>
+            <button class="btn btn-danger" style="padding:5px 10px; font-size:0.78rem;" onclick="limpiarCola()">Vaciar</button>
+        </div>
+        <div class="btn-row" style="margin-bottom:10px;">
+            <button class="btn btn-primary" onclick="exportarCSV()">📥 Descargar CSV</button>
+        </div>
+        <div id="listaEscaneos">
+            <p style="font-size:0.84rem; color:#64748b; text-align:center;">Aún no hay equipos escaneados.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'cnd_qr_cola_offline';
+let html5QrCode = null;
+let cola = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+function guardarStorage() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cola));
+    renderLista();
+}
+
+function mostrarAviso(texto) {
+    const el = document.getElementById('aviso');
+    el.textContent = texto;
+    el.className = 'msg ok';
+    setTimeout(() => { el.className = 'msg'; }, 3000);
+}
+
+function extraerDatosQR(texto) {
+    let token = '';
+    let bien = '';
+    let serial = '';
+
+    // Si es URL con ?token=...
+    if (texto.includes('token=')) {
+        const m = texto.match(/token=([a-zA-Z0-9]+)/);
+        if (m) token = m[1];
+    } else {
+        // Si es texto plano generado por etiquetas_qr.php
+        const mBien = texto.match(/Bien:\s*(.+)/i);
+        const mSerial = texto.match(/Serial:\s*(.+)/i);
+        if (mBien) bien = mBien[1].trim();
+        if (mSerial) serial = mSerial[1].trim();
+        if (!serial && !bien) serial = texto.trim();
+    }
+
+    document.getElementById('f_token').value = token;
+    document.getElementById('f_bien').value = bien === 'S/B' ? '' : bien;
+    document.getElementById('f_serial').value = serial;
+    mostrarAviso('✅ QR leído. Confirma condición y guarda en la cola.');
+}
+
+function iniciarCamara() {
+    if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+    html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: { width: 220, height: 220 } },
+        (decodedText) => {
+            if (navigator.vibrate) navigator.vibrate(100);
+            extraerDatosQR(decodedText);
+        },
+        () => {}
+    ).then(() => {
+        document.getElementById('btnIniciar').style.display = 'none';
+        document.getElementById('btnDetener').style.display = 'inline-flex';
+    }).catch(err => {
+        alert('No se pudo abrir la cámara. Asegúrate de dar permiso o abrir por HTTPS.');
+        console.error(err);
+    });
+}
+
+function detenerCamara() {
+    if (html5QrCode) {
+        html5QrCode.stop().then(() => {
+            document.getElementById('btnIniciar').style.display = 'inline-flex';
+            document.getElementById('btnDetener').style.display = 'none';
+        }).catch(() => {});
+    }
+}
+
+function guardarEnCola() {
+    const token = document.getElementById('f_token').value.trim();
+    const bien = document.getElementById('f_bien').value.trim();
+    const serial = document.getElementById('f_serial').value.trim();
+    const condicion = document.getElementById('f_condicion').value;
+    const nota = document.getElementById('f_nota').value.trim();
+
+    if (!token && !bien && !serial) {
+        alert('Escanea un QR o ingresa al menos el Serial o Bien Nacional.');
+        return;
+    }
+
+    const ahora = new Date();
+    const fecha = ahora.getFullYear() + '-' +
+        String(ahora.getMonth()+1).padStart(2,'0') + '-' +
+        String(ahora.getDate()).padStart(2,'0') + ' ' +
+        String(ahora.getHours()).padStart(2,'0') + ':' +
+        String(ahora.getMinutes()).padStart(2,'0') + ':' +
+        String(ahora.getSeconds()).padStart(2,'0');
+
+    cola.unshift({ fecha, token, bien, serial, condicion, nota });
+    guardarStorage();
+
+    document.getElementById('f_token').value = '';
+    document.getElementById('f_bien').value = '';
+    document.getElementById('f_serial').value = '';
+    document.getElementById('f_condicion').value = '';
+    document.getElementById('f_nota').value = '';
+    mostrarAviso('💾 Guardado en la cola local.');
+}
+
+function eliminarItem(idx) {
+    cola.splice(idx, 1);
+    guardarStorage();
+}
+
+function limpiarCola() {
+    if (confirm('¿Vaciar todos los escaneos guardados en el teléfono?')) {
+        cola = [];
+        guardarStorage();
+    }
+}
+
+function renderLista() {
+    const cont = document.getElementById('listaEscaneos');
+    document.getElementById('contadorBadge').textContent = cola.length + ' escaneado(s)';
+    if (cola.length === 0) {
+        cont.innerHTML = '<p style="font-size:0.84rem; color:#64748b; text-align:center;">Aún no hay equipos escaneados.</p>';
+        return;
+    }
+    cont.innerHTML = cola.map((it, i) => `
+        <div class="item">
+            <div style="display:flex; justify-content:space-between; align-items:start;">
+                <div>
+                    <strong>${it.bien || 'S/B'}</strong> · S/N: ${it.serial || (it.token ? it.token.slice(0,10)+'...' : 'N/A')}
+                    ${it.condicion ? `<span class="pill">${it.condicion}</span>` : ''}<br>
+                    <small style="color:#64748b;">${it.fecha}${it.nota ? ' · ' + it.nota : ''}</small>
+                </div>
+                <button onclick="eliminarItem(${i})" style="border:none; background:none; color:#dc2626; font-weight:bold; cursor:pointer;">✕</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function escaparCSV(val) {
+    const s = String(val ?? '').replace(/"/g, '""');
+    return `"${s}"`;
+}
+
+function exportarCSV() {
+    if (cola.length === 0) {
+        alert('No hay escaneos para exportar.');
+        return;
+    }
+    const cabecera = ['fecha', 'token', 'bien_nacional', 'serial', 'condicion', 'nota'].join(',');
+    const filas = cola.map(it => [
+        escaparCSV(it.fecha),
+        escaparCSV(it.token),
+        escaparCSV(it.bien),
+        escaparCSV(it.serial),
+        escaparCSV(it.condicion),
+        escaparCSV(it.nota)
+    ].join(','));
+
+    const csv = '\uFEFF' + [cabecera, ...filas].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'escaneos_cnd_' + new Date().toISOString().slice(0,10) + '.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+renderLista();
+</script>
+</body>
+</html>
