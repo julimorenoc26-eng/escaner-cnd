@@ -196,6 +196,34 @@ function actualizarVista() {
     }
 
     const eq = equipoActual;
+
+    // Regla para personal del listado general:
+    // DESPACHO / REGION -> DESPACHO NACIONAL
+    // CED / UBICACION   -> Departamento
+    const esPersonalGeneral = Boolean(
+        eq.personal && (
+            eq.departamento ||
+            !eq.ced ||
+            eq.ced.toLowerCase().includes('almacén') ||
+            eq.ced.toLowerCase().includes('sin ced') ||
+            !eq.despacho ||
+            eq.despacho.toLowerCase().includes('general') ||
+            eq.despacho.toLowerCase().includes('nacional')
+        )
+    );
+
+    const despachoMostrar = esPersonalGeneral
+        ? 'DESPACHO NACIONAL'
+        : (eq.despacho || 'Sin asignar');
+
+    const cedMostrar = esPersonalGeneral
+        ? (eq.departamento || eq.ced || 'Sin departamento')
+        : (eq.ced || 'Almacén / Sin CED');
+
+    // Actualizamos también en equipoActual para que el CSV se exporte con esos valores
+    eq.despacho = despachoMostrar;
+    eq.ced = cedMostrar;
+
     document.getElementById('vistaFicha').style.display = 'block';
 
     document.getElementById('v_titulo').textContent = eq.bien || (eq.serial ? 'S/B - ' + eq.serial : 'S/B');
@@ -207,8 +235,8 @@ function actualizarVista() {
     document.getElementById('v_serial').textContent = eq.serial || (eq.token ? eq.token.slice(0, 12) + '...' : 'No especificado');
     document.getElementById('v_marca_mod').textContent = eq.marca_modelo || 'No especificado';
     document.getElementById('v_estado').textContent = eq.estado || 'Asignado';
-    document.getElementById('v_despacho').textContent = eq.despacho || 'Sin asignar';
-    document.getElementById('v_ced').textContent = eq.ced || 'Almacén / Sin CED';
+    document.getElementById('v_despacho').textContent = despachoMostrar;
+    document.getElementById('v_ced').textContent = cedMostrar;
     document.getElementById('v_personal').textContent = eq.personal || 'Sin asignar';
     document.getElementById('v_responsable').textContent = eq.responsable || 'Sin asignar';
 
@@ -219,13 +247,10 @@ function actualizarVista() {
     document.getElementById('v_obstec').textContent = eq.obs_tecnicas || '';
 }
 
-function leerCampo(texto, regex) {
-    const m = texto.match(regex);
-    return m ? m[1].trim() : '';
-}
-
 function extraerDatosQR(texto) {
-    let token = '', bien = '', serial = '', tipo = '', marca_modelo = '', condicion = '', estado = '', despacho = '', ced = '', personal = '', responsable = '', nota = '', obs_tecnicas = '';
+    let token = '', bien = '', serial = '', tipo = '', marca_modelo = '',
+        condicion = '', estado = '', despacho = '', ced = '', departamento = '',
+        personal = '', responsable = '', nota = '', obs_tecnicas = '';
 
     if (texto.includes('token=')) {
         const m = texto.match(/token=([a-zA-Z0-9]+)/);
@@ -239,6 +264,7 @@ function extraerDatosQR(texto) {
         estado       = leerCampo(texto, /Estado:\s*(.+)/i);
         despacho     = leerCampo(texto, /Despacho:\s*(.+)/i);
         ced          = leerCampo(texto, /CED:\s*(.+)/i);
+        departamento = leerCampo(texto, /(?:Departamento|Depto|Gerencia):\s*(.+)/i);
         personal     = leerCampo(texto, /Asignado:\s*(.+)/i);
         responsable  = leerCampo(texto, /Responsable:\s*(.+)/i);
         nota         = leerCampo(texto, /Observaci[oó]n:\s*(.+)/i);
@@ -256,6 +282,7 @@ function extraerDatosQR(texto) {
         estado,
         despacho,
         ced,
+        departamento,
         personal,
         responsable,
         nota,
