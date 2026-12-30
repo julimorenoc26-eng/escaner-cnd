@@ -1,161 +1,161 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Escáner QR Offline - CND</title>
-    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-    <style>
-        * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-        body { margin: 0; background: #f1f5f9; color: #1e293b; padding-bottom: 40px; }
-        header { background: linear-gradient(135deg, #0f3d6e, #1e5ea8); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
-        header h1 { margin: 0; font-size: 1.05rem; }
-        .badge-top { background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Escáner QR Offline - CND</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+* { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+body { margin: 0; background: #f1f5f9; color: #1e293b; padding-bottom: 40px; }
+header { background: linear-gradient(135deg, #0f3d6e, #1e5ea8); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+header h1 { margin: 0; font-size: 1.05rem; }
+.badge-top { background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
 
-        .container { max-width: 620px; margin: 14px auto; padding: 0 12px; }
-        .card { background: #fff; border-radius: 12px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); border: 1px solid #d1d5db; overflow: hidden; }
-        .card-body { padding: 14px 16px; }
+.container { max-width: 620px; margin: 14px auto; padding: 0 12px; }
+.card { background: #fff; border-radius: 12px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); border: 1px solid #d1d5db; overflow: hidden; }
+.card-body { padding: 14px 16px; }
 
-        /* Estilo idéntico a la ficha de equipo_qr.php */
-        .qr-card-header { background: linear-gradient(135deg, #0f3d6e, #1e5ea8); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-        .qr-card-header small { opacity: 0.85; font-size: 0.7rem; letter-spacing: 0.4px; }
-        .qr-card-header h2 { margin: 2px 0 0; font-size: 1.1rem; color: #fff; }
-        .qr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        @media (max-width: 480px) { .qr-grid { grid-template-columns: 1fr; } }
-        .qr-field label { display: block; font-size: 0.71rem; text-transform: uppercase; color: #64748b; font-weight: 700; margin-bottom: 2px; }
-        .qr-field span { font-size: 0.92rem; font-weight: 600; color: #1e293b; word-break: break-word; }
-        hr.sep { border: 0; border-top: 1px solid #e2e8f0; margin: 14px 0; }
+/* Estilo idéntico a la ficha de equipo_qr.php */
+.qr-card-header { background: linear-gradient(135deg, #0f3d6e, #1e5ea8); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.qr-card-header small { opacity: 0.85; font-size: 0.7rem; letter-spacing: 0.4px; }
+.qr-card-header h2 { margin: 2px 0 0; font-size: 1.1rem; color: #fff; }
+.qr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) { .qr-grid { grid-template-columns: 1fr; } }
+.qr-field label { display: block; font-size: 0.71rem; text-transform: uppercase; color: #64748b; font-weight: 700; margin-bottom: 2px; }
+.qr-field span { font-size: 0.92rem; font-weight: 600; color: #1e293b; word-break: break-word; }
+hr.sep { border: 0; border-top: 1px solid #e2e8f0; margin: 14px 0; }
 
-        .badge { padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
-        .badge-ok { background: #dcfce7; color: #166534; }
-        .badge-warn { background: #fef3c7; color: #92400e; }
-        .badge-danger { background: #fee2e2; color: #991b1b; }
-        .badge-muted { background: #e2e8f0; color: #334155; }
+.badge { padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
+.badge-ok { background: #dcfce7; color: #166534; }
+.badge-warn { background: #fef3c7; color: #92400e; }
+.badge-danger { background: #fee2e2; color: #991b1b; }
+.badge-muted { background: #e2e8f0; color: #334155; }
 
-        #reader { width: 100%; border-radius: 8px; overflow: hidden; background: #000; }
-        .btn { border: none; border-radius: 8px; padding: 10px 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-        .btn-primary { background: #0f3d6e; color: #fff; }
-        .btn-ok { background: #16a34a; color: #fff; }
-        .btn-danger { background: #dc2626; color: #fff; }
-        .btn-muted { background: #e2e8f0; color: #334155; }
-        .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-        .btn-row .btn { flex: 1; }
+#reader { width: 100%; border-radius: 8px; overflow: hidden; background: #000; }
+.btn { border: none; border-radius: 8px; padding: 10px 14px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn-primary { background: #0f3d6e; color: #fff; }
+.btn-ok { background: #16a34a; color: #fff; }
+.btn-danger { background: #dc2626; color: #fff; }
+.btn-muted { background: #e2e8f0; color: #334155; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.btn-row .btn { flex: 1; }
 
-        .item { border-bottom: 1px solid #e2e8f0; padding: 10px 0; font-size: 0.85rem; }
-        .item:last-child { border-bottom: none; }
-        .item strong { color: #0f3d6e; }
-        .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; background: #e0f2fe; color: #075985; margin-left: 4px; }
-        .msg { padding: 8px 10px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; margin-top: 8px; display: none; }
-        .msg.ok { background: #dcfce7; color: #166534; display: block; }
-    </style>
+.item { border-bottom: 1px solid #e2e8f0; padding: 10px 0; font-size: 0.85rem; }
+.item:last-child { border-bottom: none; }
+.item strong { color: #0f3d6e; }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; background: #e0f2fe; color: #075985; margin-left: 4px; }
+.msg { padding: 8px 10px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; margin-top: 8px; display: none; }
+.msg.ok { background: #dcfce7; color: #166534; display: block; }
+</style>
 </head>
 <body>
 
 <header>
-    <h1>📷 Escáner Offline · CND</h1>
-    <span class="badge-top" id="contadorBadge">0 escaneado(s)</span>
+  <h1>📷 Escáner Offline · CND</h1>
+  <span class="badge-top" id="contadorBadge">0 escaneado(s)</span>
 </header>
 
 <div class="container">
-    <!-- 1. Escáner de cámara -->
-    <div class="card">
-        <div class="card-body">
-            <div id="reader"></div>
-            <div class="btn-row">
-                <button class="btn btn-primary" id="btnIniciar" onclick="iniciarCamara()">▶ Iniciar cámara</button>
-                <button class="btn btn-muted" id="btnDetener" onclick="detenerCamara()" style="display:none;">⏹ Detener</button>
-            </div>
-            <div id="aviso" class="msg"></div>
-        </div>
+  <!-- 1. Escáner de cámara -->
+  <div class="card">
+    <div class="card-body">
+      <div id="reader"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btnIniciar" onclick="iniciarCamara()">▶ Iniciar cámara</button>
+        <button class="btn btn-muted" id="btnDetener" onclick="detenerCamara()" style="display:none;">⏹ Detener</button>
+      </div>
+      <div id="aviso" class="msg"></div>
     </div>
+  </div>
 
-    <!-- 2. Ficha de solo lectura (sin formulario) -->
-    <div class="card" id="vistaFicha" style="display:none;">
-        <div class="qr-card-header">
-            <div>
-                <small>CENTRO NACIONAL DE DESPACHO</small>
-                <h2 id="v_titulo">S/B</h2>
-            </div>
-            <span class="badge badge-muted" id="v_badge_cond">Sin definir</span>
-        </div>
-        <div class="card-body">
-            <div class="qr-grid">
-                <div class="qr-field">
-                    <label>Tipo de Equipo</label>
-                    <span id="v_tipo">-</span>
-                </div>
-                <div class="qr-field">
-                    <label>Serial</label>
-                    <span id="v_serial">-</span>
-                </div>
-                <div class="qr-field">
-                    <label>Marca / Modelo</label>
-                    <span id="v_marca_mod">-</span>
-                </div>
-                <div class="qr-field">
-                    <label>Estado</label>
-                    <span id="v_estado">-</span>
-                </div>
-            </div>
-
-            <hr class="sep">
-
-            <div class="qr-grid">
-                <div class="qr-field">
-                    <label>Despacho / Región</label>
-                    <span id="v_despacho">-</span>
-                </div>
-                <div class="qr-field">
-                    <label>CED / Ubicación</label>
-                    <span id="v_ced">-</span>
-                </div>
-                <div class="qr-field">
-                    <label>Personal Asignado</label>
-                    <span id="v_personal">-</span>
-                </div>
-                <div class="qr-field">
-                    <label>Responsable (Despacho y/o CED)</label>
-                    <span id="v_responsable">-</span>
-                </div>
-            </div>
-
-            <div id="v_bloque_obs" style="display:none;">
-                <hr class="sep">
-                <div class="qr-field">
-                    <label>Observación</label>
-                    <span id="v_obs">-</span>
-                </div>
-            </div>
-
-            <div id="v_bloque_obstec" style="display:none; margin-top:10px;">
-                <div class="qr-field">
-                    <label>Observaciones Técnicas</label>
-                    <span id="v_obstec">-</span>
-                </div>
-            </div>
-
-            <div class="btn-row" style="margin-top:16px;">
-                <button class="btn btn-ok" onclick="guardarEnCola()">➕ Guardar en la cola local</button>
-                <button class="btn btn-muted" style="flex:0 0 auto;" onclick="limpiarVista()">Descartar</button>
-            </div>
-        </div>
+  <!-- 2. Ficha de solo lectura (sin formulario) -->
+  <div class="card" id="vistaFicha" style="display:none;">
+    <div class="qr-card-header">
+      <div>
+        <small>CENTRO NACIONAL DE DESPACHO</small>
+        <h2 id="v_titulo">S/B</h2>
+      </div>
+      <span class="badge badge-muted" id="v_badge_cond">Sin definir</span>
     </div>
-
-    <!-- 3. Lista acumulada y descarga CSV -->
-    <div class="card">
-        <div class="card-body">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <h3 style="margin:0; font-size:0.95rem; color:#0f3d6e;">📦 Cola local</h3>
-                <button class="btn btn-danger" style="padding:5px 10px; font-size:0.78rem;" onclick="limpiarCola()">Vaciar</button>
-            </div>
-            <div class="btn-row" style="margin-bottom:10px;">
-                <button class="btn btn-primary" onclick="exportarCSV()">📥 Descargar CSV</button>
-            </div>
-            <div id="listaEscaneos">
-                <p style="font-size:0.84rem; color:#64748b; text-align:center;">Aún no hay equipos escaneados.</p>
-            </div>
+    <div class="card-body">
+      <div class="qr-grid">
+        <div class="qr-field">
+          <label>Tipo de Equipo</label>
+          <span id="v_tipo">-</span>
         </div>
+        <div class="qr-field">
+          <label>Serial</label>
+          <span id="v_serial">-</span>
+        </div>
+        <div class="qr-field">
+          <label>Marca / Modelo</label>
+          <span id="v_marca_mod">-</span>
+        </div>
+        <div class="qr-field">
+          <label>Estado</label>
+          <span id="v_estado">-</span>
+        </div>
+      </div>
+
+      <hr class="sep">
+
+      <div class="qr-grid">
+        <div class="qr-field">
+          <label>Despacho / Región</label>
+          <span id="v_despacho">-</span>
+        </div>
+        <div class="qr-field">
+          <label>CED / Ubicación</label>
+          <span id="v_ced">-</span>
+        </div>
+        <div class="qr-field">
+          <label>Personal Asignado</label>
+          <span id="v_personal">-</span>
+        </div>
+        <div class="qr-field">
+          <label>Responsable (Despacho y/o CED)</label>
+          <span id="v_responsable">-</span>
+        </div>
+      </div>
+
+      <div id="v_bloque_obs" style="display:none;">
+        <hr class="sep">
+        <div class="qr-field">
+          <label>Observación</label>
+          <span id="v_obs">-</span>
+        </div>
+      </div>
+
+      <div id="v_bloque_obstec" style="display:none; margin-top:10px;">
+        <div class="qr-field">
+          <label>Observaciones Técnicas</label>
+          <span id="v_obstec">-</span>
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn-ok" onclick="guardarEnCola()">➕ Guardar en la cola local</button>
+        <button class="btn btn-muted" style="flex:0 0 auto;" onclick="limpiarVista()">Descartar</button>
+      </div>
     </div>
+  </div>
+
+  <!-- 3. Lista acumulada y descarga CSV -->
+  <div class="card">
+    <div class="card-body">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3 style="margin:0; font-size:0.95rem; color:#0f3d6e;">📦 Cola local</h3>
+        <button class="btn btn-danger" style="padding:5px 10px; font-size:0.78rem;" onclick="limpiarCola()">Vaciar</button>
+      </div>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button class="btn btn-primary" onclick="exportarCSV()">📥 Descargar CSV</button>
+      </div>
+      <div id="listaEscaneos">
+        <p style="font-size:0.84rem; color:#64748b; text-align:center;">Aún no hay equipos escaneados.</p>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -165,260 +165,269 @@ let cola = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
 let equipoActual = null;
 
 function claseCondicion(cond) {
-    const c = (cond || '').toLowerCase().trim();
-    if (c === 'operativo') return 'badge-ok';
-    if (c.includes('mantenimiento') || c.includes('regular')) return 'badge-warn';
-    if (c.includes('dañado') || c.includes('danado') || c.includes('malo') || c.includes('inoperativo')) return 'badge-danger';
-    return 'badge-muted';
+  const c = (cond || '').toLowerCase().trim();
+  if (c === 'operativo') return 'badge-ok';
+  if (c.includes('mantenimiento') || c.includes('regular')) return 'badge-warn';
+  if (c.includes('dañado') || c.includes('danado') || c.includes('malo') || c.includes('inoperativo')) return 'badge-danger';
+  return 'badge-muted';
 }
 
 function guardarStorage() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(cola));
-    renderLista();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(cola));
+  renderLista();
 }
 
 function mostrarAviso(texto) {
-    const el = document.getElementById('aviso');
-    el.textContent = texto;
-    el.className = 'msg ok';
-    setTimeout(() => { el.className = 'msg'; }, 3500);
+  const el = document.getElementById('aviso');
+  el.textContent = texto;
+  el.className = 'msg ok';
+  setTimeout(() => { el.className = 'msg'; }, 3500);
 }
 
 function limpiarVista() {
-    equipoActual = null;
-    document.getElementById('vistaFicha').style.display = 'none';
+  equipoActual = null;
+  document.getElementById('vistaFicha').style.display = 'none';
 }
 
 function actualizarVista() {
-    if (!equipoActual) {
-        document.getElementById('vistaFicha').style.display = 'none';
-        return;
-    }
+  if (!equipoActual) {
+    document.getElementById('vistaFicha').style.display = 'none';
+    return;
+  }
 
-    const eq = equipoActual;
+  const eq = equipoActual;
 
-    // Regla para personal del listado general:
-    // DESPACHO / REGION -> DESPACHO NACIONAL
-    // CED / UBICACION   -> Departamento
-    const esPersonalGeneral = Boolean(
-        eq.personal && (
-            eq.departamento ||
-            !eq.ced ||
-            eq.ced.toLowerCase().includes('almacén') ||
-            eq.ced.toLowerCase().includes('sin ced') ||
-            !eq.despacho ||
-            eq.despacho.toLowerCase().includes('general') ||
-            eq.despacho.toLowerCase().includes('nacional')
-        )
-    );
+  // Regla para personal del listado general:
+  // DESPACHO / REGION -> DESPACHO NACIONAL
+  // CED / UBICACION   -> Departamento
+  const esPersonalGeneral = Boolean(
+    eq.personal && (
+      eq.departamento ||
+      !eq.ced ||
+      eq.ced.toLowerCase().includes('almacén') ||
+      eq.ced.toLowerCase().includes('almacen') ||
+      eq.ced.toLowerCase().includes('sin ced') ||
+      !eq.despacho ||
+      eq.despacho.toLowerCase().includes('general') ||
+      eq.despacho.toLowerCase().includes('nacional')
+    )
+  );
 
-    const despachoMostrar = esPersonalGeneral
-        ? 'DESPACHO NACIONAL'
-        : (eq.despacho || 'Sin asignar');
+  const despachoMostrar = esPersonalGeneral
+    ? 'DESPACHO NACIONAL'
+    : (eq.despacho || 'Sin asignar');
 
-    const cedMostrar = esPersonalGeneral
-        ? (eq.departamento || eq.ced || 'Sin departamento')
-        : (eq.ced || 'Almacén / Sin CED');
+  const cedMostrar = esPersonalGeneral
+    ? (eq.departamento || eq.ced || 'Sin departamento')
+    : (eq.ced || 'Almacén / Sin CED');
 
-    // Actualizamos también en equipoActual para que el CSV se exporte con esos valores
-    eq.despacho = despachoMostrar;
-    eq.ced = cedMostrar;
+  // Actualizamos también en equipoActual para que el CSV se exporte con esos valores
+  eq.despacho = despachoMostrar;
+  eq.ced = cedMostrar;
 
-    document.getElementById('vistaFicha').style.display = 'block';
+  document.getElementById('vistaFicha').style.display = 'block';
 
-    document.getElementById('v_titulo').textContent = eq.bien || (eq.serial ? 'S/B - ' + eq.serial : 'S/B');
-    const badge = document.getElementById('v_badge_cond');
-    badge.textContent = eq.condicion || 'Sin definir';
-    badge.className = 'badge ' + claseCondicion(eq.condicion);
+  document.getElementById('v_titulo').textContent = eq.bien || (eq.serial ? 'S/B - ' + eq.serial : 'S/B');
+  const badge = document.getElementById('v_badge_cond');
+  badge.textContent = eq.condicion || 'Sin definir';
+  badge.className = 'badge ' + claseCondicion(eq.condicion);
 
-    document.getElementById('v_tipo').textContent = eq.tipo || 'No especificado';
-    document.getElementById('v_serial').textContent = eq.serial || (eq.token ? eq.token.slice(0, 12) + '...' : 'No especificado');
-    document.getElementById('v_marca_mod').textContent = eq.marca_modelo || 'No especificado';
-    document.getElementById('v_estado').textContent = eq.estado || 'Asignado';
-    document.getElementById('v_despacho').textContent = despachoMostrar;
-    document.getElementById('v_ced').textContent = cedMostrar;
-    document.getElementById('v_personal').textContent = eq.personal || 'Sin asignar';
-    document.getElementById('v_responsable').textContent = eq.responsable || 'Sin asignar';
+  document.getElementById('v_tipo').textContent = eq.tipo || 'No especificado';
+  document.getElementById('v_serial').textContent = eq.serial || (eq.token ? eq.token.slice(0, 12) + '...' : 'No especificado');
+  document.getElementById('v_marca_mod').textContent = eq.marca_modelo || 'No especificado';
+  document.getElementById('v_estado').textContent = eq.estado || 'Asignado';
+  document.getElementById('v_despacho').textContent = despachoMostrar;
+  document.getElementById('v_ced').textContent = cedMostrar;
+  document.getElementById('v_personal').textContent = eq.personal || 'Sin asignar';
+  document.getElementById('v_responsable').textContent = eq.responsable || 'Sin asignar';
 
-    document.getElementById('v_bloque_obs').style.display = eq.nota ? 'block' : 'none';
-    document.getElementById('v_obs').textContent = eq.nota || '';
+  document.getElementById('v_bloque_obs').style.display = eq.nota ? 'block' : 'none';
+  document.getElementById('v_obs').textContent = eq.nota || '';
 
-    document.getElementById('v_bloque_obstec').style.display = eq.obs_tecnicas ? 'block' : 'none';
-    document.getElementById('v_obstec').textContent = eq.obs_tecnicas || '';
+  document.getElementById('v_bloque_obstec').style.display = eq.obs_tecnicas ? 'block' : 'none';
+  document.getElementById('v_obstec').textContent = eq.obs_tecnicas || '';
+}
+
+function leerCampo(texto, regex) {
+  const m = texto.match(regex);
+  return m ? m[1].trim() : '';
 }
 
 function extraerDatosQR(texto) {
-    let token = '', bien = '', serial = '', tipo = '', marca_modelo = '',
-        condicion = '', estado = '', despacho = '', ced = '', departamento = '',
-        personal = '', responsable = '', nota = '', obs_tecnicas = '';
+  let token = '', bien = '', serial = '', tipo = '', marca_modelo = '',
+      condicion = '', estado = '', despacho = '', ced = '', departamento = '',
+      personal = '', responsable = '', nota = '', obs_tecnicas = '';
 
-    if (texto.includes('token=')) {
-        const m = texto.match(/token=([a-zA-Z0-9]+)/);
-        if (m) token = m[1];
-    } else {
-        bien         = leerCampo(texto, /Bien:\s*(.+)/i);
-        serial       = leerCampo(texto, /Serial:\s*(.+)/i);
-        tipo         = leerCampo(texto, /Tipo:\s*(.+)/i);
-        marca_modelo = leerCampo(texto, /Marca\/Mod:\s*(.+)/i);
-        condicion    = leerCampo(texto, /Condici[oó]n:\s*(.+)/i);
-        estado       = leerCampo(texto, /Estado:\s*(.+)/i);
-        despacho     = leerCampo(texto, /Despacho:\s*(.+)/i);
-        ced          = leerCampo(texto, /CED:\s*(.+)/i);
-        departamento = leerCampo(texto, /(?:Departamento|Depto|Gerencia):\s*(.+)/i);
-        personal     = leerCampo(texto, /Asignado:\s*(.+)/i);
-        responsable  = leerCampo(texto, /Responsable:\s*(.+)/i);
-        nota         = leerCampo(texto, /Observaci[oó]n:\s*(.+)/i);
-        obs_tecnicas = leerCampo(texto, /Obs\.?\s*T[eé]cnica[s]?:\s*(.+)/i);
-        if (!serial && !bien) serial = texto.trim();
-    }
+  if (texto.includes('token=')) {
+    const m = texto.match(/token=([a-zA-Z0-9]+)/);
+    if (m) token = m[1];
+  } else {
+    bien         = leerCampo(texto, /Bien:\s*(.+)/i);
+    serial       = leerCampo(texto, /Serial:\s*(.+)/i);
+    tipo         = leerCampo(texto, /Tipo:\s*(.+)/i);
+    marca_modelo = leerCampo(texto, /Marca\/Mod:\s*(.+)/i);
+    condicion    = leerCampo(texto, /Condici[oó]n:\s*(.+)/i);
+    estado       = leerCampo(texto, /Estado:\s*(.+)/i);
+    despacho     = leerCampo(texto, /Despacho:\s*(.+)/i);
+    ced          = leerCampo(texto, /CED:\s*(.+)/i);
+    departamento = leerCampo(texto, /(?:Departamento|Depto|Gerencia):\s*(.+)/i);
+    personal     = leerCampo(texto, /Asignado:\s*(.+)/i);
+    responsable  = leerCampo(texto, /Responsable:\s*(.+)/i);
+    nota         = leerCampo(texto, /Observaci[oó]n:\s*(.+)/i);
+    obs_tecnicas = leerCampo(texto, /Obs\.?\s*T[eé]cnica[s]?:\s*(.+)/i);
+    if (!serial && !bien) serial = texto.trim();
+  }
 
-    equipoActual = {
-        token,
-        bien: (bien === 'S/B') ? '' : bien,
-        serial,
-        tipo,
-        marca_modelo,
-        condicion,
-        estado,
-        despacho,
-        ced,
-        departamento,
-        personal,
-        responsable,
-        nota,
-        obs_tecnicas
-    };
+  equipoActual = {
+    token,
+    bien: (bien === 'S/B') ? '' : bien,
+    serial,
+    tipo,
+    marca_modelo,
+    condicion,
+    estado,
+    despacho,
+    ced,
+    departamento,
+    personal,
+    responsable,
+    nota,
+    obs_tecnicas
+  };
 
-    actualizarVista();
-    mostrarAviso('✅ QR leído. Revisa la información y presiona Guardar.');
+  actualizarVista();
+  mostrarAviso('✅ QR leído. Revisa la información y presiona Guardar.');
 }
 
 function iniciarCamara() {
-    if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
-    html5QrCode.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 220, height: 220 } },
-        (decodedText) => {
-            if (navigator.vibrate) navigator.vibrate(100);
-            extraerDatosQR(decodedText);
-        },
-        () => {}
-    ).then(() => {
-        document.getElementById('btnIniciar').style.display = 'none';
-        document.getElementById('btnDetener').style.display = 'inline-flex';
-    }).catch(err => {
-        alert('No se pudo abrir la cámara. Asegúrate de dar permiso o abrir por HTTPS.');
-        console.error(err);
-    });
+  if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+  html5QrCode.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: { width: 220, height: 220 } },
+    (decodedText) => {
+      if (navigator.vibrate) navigator.vibrate(100);
+      extraerDatosQR(decodedText);
+    },
+    () => {}
+  ).then(() => {
+    document.getElementById('btnIniciar').style.display = 'none';
+    document.getElementById('btnDetener').style.display = 'inline-flex';
+  }).catch(err => {
+    alert('No se pudo abrir la cámara. Asegúrate de dar permiso o abrir por HTTPS.');
+    console.error(err);
+  });
 }
 
 function detenerCamara() {
-    if (html5QrCode) {
-        html5QrCode.stop().then(() => {
-            document.getElementById('btnIniciar').style.display = 'inline-flex';
-            document.getElementById('btnDetener').style.display = 'none';
-        }).catch(() => {});
-    }
+  if (html5QrCode) {
+    html5QrCode.stop().then(() => {
+      document.getElementById('btnIniciar').style.display = 'inline-flex';
+      document.getElementById('btnDetener').style.display = 'none';
+    }).catch(() => {});
+  }
 }
 
 function guardarEnCola() {
-    if (!equipoActual || (!equipoActual.token && !equipoActual.bien && !equipoActual.serial)) {
-        alert('Primero escanea un código QR.');
-        return;
-    }
+  if (!equipoActual || (!equipoActual.token && !equipoActual.bien && !equipoActual.serial)) {
+    alert('Primero escanea un código QR.');
+    return;
+  }
 
-    const ahora = new Date();
-    const fecha = ahora.getFullYear() + '-' +
-        String(ahora.getMonth() + 1).padStart(2, '0') + '-' +
-        String(ahora.getDate()).padStart(2, '0') + ' ' +
-        String(ahora.getHours()).padStart(2, '0') + ':' +
-        String(ahora.getMinutes()).padStart(2, '0') + ':' +
-        String(ahora.getSeconds()).padStart(2, '0');
+  const ahora = new Date();
+  const fecha = ahora.getFullYear() + '-' +
+    String(ahora.getMonth() + 1).padStart(2, '0') + '-' +
+    String(ahora.getDate()).padStart(2, '0') + ' ' +
+    String(ahora.getHours()).padStart(2, '0') + ':' +
+    String(ahora.getMinutes()).padStart(2, '0') + ':' +
+    String(ahora.getSeconds()).padStart(2, '0');
 
-    cola.unshift({
-        fecha,
-        ...equipoActual
-    });
-    guardarStorage();
-    limpiarVista();
-    mostrarAviso('💾 Guardado en la cola local.');
+  cola.unshift({
+    fecha,
+    ...equipoActual
+  });
+  guardarStorage();
+  limpiarVista();
+  mostrarAviso('💾 Guardado en la cola local.');
 }
 
 function eliminarItem(idx) {
-    cola.splice(idx, 1);
-    guardarStorage();
+  cola.splice(idx, 1);
+  guardarStorage();
 }
 
 function limpiarCola() {
-    if (confirm('¿Vaciar todos los escaneos guardados en el teléfono?')) {
-        cola = [];
-        guardarStorage();
-    }
+  if (confirm('¿Vaciar todos los escaneos guardados en el teléfono?')) {
+    cola = [];
+    guardarStorage();
+  }
 }
 
 function renderLista() {
-    const cont = document.getElementById('listaEscaneos');
-    document.getElementById('contadorBadge').textContent = cola.length + ' escaneado(s)';
-    if (cola.length === 0) {
-        cont.innerHTML = '<p style="font-size:0.84rem; color:#64748b; text-align:center;">Aún no hay equipos escaneados.</p>';
-        return;
-    }
-    cont.innerHTML = cola.map((it, i) => `
-        <div class="item">
-            <div style="display:flex; justify-content:space-between; align-items:start;">
-                <div>
-                    <strong>${it.bien || 'S/B'}</strong> · S/N: ${it.serial || (it.token ? it.token.slice(0,10)+'...' : 'N/A')}
-                    ${it.condicion ? `<span class="pill">${it.condicion}</span>` : ''}<br>
-                    ${it.tipo ? `<small><strong>${it.tipo}</strong>${it.marca_modelo ? ' · ' + it.marca_modelo : ''}</small><br>` : ''}
-                    ${(it.despacho || it.ced) ? `<small style="color:#475569;">${it.despacho || ''} ${it.ced ? '· ' + it.ced : ''}</small><br>` : ''}
-                    ${it.personal ? `<small style="color:#475569;">👤 ${it.personal}</small><br>` : ''}
-                    <small style="color:#64748b;">${it.fecha}${it.nota ? ' · ' + it.nota : ''}</small>
-                </div>
-                <button onclick="eliminarItem(${i})" style="border:none; background:none; color:#dc2626; font-weight:bold; cursor:pointer;">✕</button>
-            </div>
+  const cont = document.getElementById('listaEscaneos');
+  document.getElementById('contadorBadge').textContent = cola.length + ' escaneado(s)';
+  if (cola.length === 0) {
+    cont.innerHTML = '<p style="font-size:0.84rem; color:#64748b; text-align:center;">Aún no hay equipos escaneados.</p>';
+    return;
+  }
+  cont.innerHTML = cola.map((it, i) => `
+    <div class="item">
+      <div style="display:flex; justify-content:space-between; align-items:start;">
+        <div>
+          <strong>${it.bien || 'S/B'}</strong> · S/N: ${it.serial || (it.token ? it.token.slice(0,10)+'...' : 'N/A')}
+          ${it.condicion ? `<span class="pill">${it.condicion}</span>` : ''}<br>
+          ${it.tipo ? `<small><strong>${it.tipo}</strong>${it.marca_modelo ? ' · ' + it.marca_modelo : ''}</small><br>` : ''}
+          ${(it.despacho || it.ced) ? `<small style="color:#475569;">${it.despacho || ''} ${it.ced ? '· ' + it.ced : ''}</small><br>` : ''}
+          ${it.personal ? `<small style="color:#475569;">👤 ${it.personal}</small><br>` : ''}
+          <small style="color:#64748b;">${it.fecha}${it.nota ? ' · ' + it.nota : ''}</small>
         </div>
-    `).join('');
+        <button onclick="eliminarItem(${i})" style="border:none; background:none; color:#dc2626; font-weight:bold; cursor:pointer;">✕</button>
+      </div>
+    </div>
+  `).join('');
 }
 
 function escaparCSV(val) {
-    const s = String(val ?? '').replace(/"/g, '""');
-    return `"${s}"`;
+  const s = String(val ?? '').replace(/"/g, '""');
+  return `"${s}"`;
 }
 
 function exportarCSV() {
-    if (cola.length === 0) {
-        alert('No hay escaneos para exportar.');
-        return;
-    }
-    const cabecera = ['fecha', 'token', 'bien_nacional', 'serial', 'condicion', 'nota', 'tipo_equipo', 'marca_modelo', 'estado', 'despacho', 'ced', 'personal', 'responsable', 'observaciones_tecnicas'].join(',');
-    const filas = cola.map(it => [
-        escaparCSV(it.fecha),
-        escaparCSV(it.token),
-        escaparCSV(it.bien),
-        escaparCSV(it.serial),
-        escaparCSV(it.condicion),
-        escaparCSV(it.nota),
-        escaparCSV(it.tipo),
-        escaparCSV(it.marca_modelo),
-        escaparCSV(it.estado),
-        escaparCSV(it.despacho),
-        escaparCSV(it.ced),
-        escaparCSV(it.personal),
-        escaparCSV(it.responsable),
-        escaparCSV(it.obs_tecnicas)
-    ].join(','));
+  if (cola.length === 0) {
+    alert('No hay escaneos para exportar.');
+    return;
+  }
+  const cabecera = ['fecha', 'token', 'bien_nacional', 'serial', 'condicion', 'nota', 'tipo_equipo', 'marca_modelo', 'estado', 'despacho', 'ced', 'personal', 'responsable', 'observaciones_tecnicas'].join(',');
+  const filas = cola.map(it => [
+    escaparCSV(it.fecha),
+    escaparCSV(it.token),
+    escaparCSV(it.bien),
+    escaparCSV(it.serial),
+    escaparCSV(it.condicion),
+    escaparCSV(it.nota),
+    escaparCSV(it.tipo),
+    escaparCSV(it.marca_modelo),
+    escaparCSV(it.estado),
+    escaparCSV(it.despacho),
+    escaparCSV(it.ced),
+    escaparCSV(it.personal),
+    escaparCSV(it.responsable),
+    escaparCSV(it.obs_tecnicas)
+  ].join(','));
 
-    const csv = '\uFEFF' + [cabecera, ...filas].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'escaneos_cnd_' + new Date().toISOString().slice(0,10) + '.csv';
-    a.click();
-    URL.revokeObjectURL(url);
+  const csv = '\uFEFF' + [cabecera, ...filas].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'escaneos_cnd_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 renderLista();
 </script>
 </body>
 </html>
+```[cite: 4]
+
+*(También añadí `eq.ced.toLowerCase().includes('almacen')` sin tilde, por si el QR viene limpio de acentos desde `etiquetas_qr.php`.)*
