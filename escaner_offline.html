@@ -16,7 +16,6 @@ header h1 { margin: 0; font-size: 1.05rem; }
 .card { background: #fff; border-radius: 12px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(0,0,0,0.08); border: 1px solid #d1d5db; overflow: hidden; }
 .card-body { padding: 14px 16px; }
 
-/* Estilo idéntico a la ficha de equipo_qr.php */
 .qr-card-header { background: linear-gradient(135deg, #0f3d6e, #1e5ea8); color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .qr-card-header small { opacity: 0.85; font-size: 0.7rem; letter-spacing: 0.4px; }
 .qr-card-header h2 { margin: 2px 0 0; font-size: 1.1rem; color: #fff; }
@@ -57,7 +56,6 @@ hr.sep { border: 0; border-top: 1px solid #e2e8f0; margin: 14px 0; }
 </header>
 
 <div class="container">
-  <!-- 1. Escáner de cámara -->
   <div class="card">
     <div class="card-body">
       <div id="reader"></div>
@@ -69,7 +67,6 @@ hr.sep { border: 0; border-top: 1px solid #e2e8f0; margin: 14px 0; }
     </div>
   </div>
 
-  <!-- 2. Ficha de solo lectura (sin formulario) -->
   <div class="card" id="vistaFicha" style="display:none;">
     <div class="qr-card-header">
       <div>
@@ -141,7 +138,6 @@ hr.sep { border: 0; border-top: 1px solid #e2e8f0; margin: 14px 0; }
     </div>
   </div>
 
-  <!-- 3. Lista acumulada y descarga CSV -->
   <div class="card">
     <div class="card-body">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -197,9 +193,6 @@ function actualizarVista() {
 
   const eq = equipoActual;
 
-  // Regla para personal del listado general:
-  // DESPACHO / REGION -> DESPACHO NACIONAL
-  // CED / UBICACION   -> Departamento
   const esPersonalGeneral = Boolean(
     eq.personal && (
       eq.departamento ||
@@ -221,7 +214,6 @@ function actualizarVista() {
     ? (eq.departamento || eq.ced || 'Sin departamento')
     : (eq.ced || 'Almacén / Sin CED');
 
-  // Actualizamos también en equipoActual para que el CSV se exporte con esos valores
   eq.despacho = despachoMostrar;
   eq.ced = cedMostrar;
 
@@ -303,7 +295,11 @@ function iniciarCamara() {
   if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
   html5QrCode.start(
     { facingMode: "environment" },
-    { fps: 10, qrbox: { width: 220, height: 220 } },
+    {
+      fps: 15,
+      qrbox: { width: 260, height: 260 },
+      aspectRatio: 1.0
+    },
     (decodedText) => {
       if (navigator.vibrate) navigator.vibrate(100);
       extraerDatosQR(decodedText);
@@ -428,6 +424,3 @@ renderLista();
 </script>
 </body>
 </html>
-```[cite: 4]
-
-*(También añadí `eq.ced.toLowerCase().includes('almacen')` sin tilde, por si el QR viene limpio de acentos desde `etiquetas_qr.php`.)*
