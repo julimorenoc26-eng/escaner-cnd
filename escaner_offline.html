@@ -41,10 +41,6 @@
         .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
         .btn-row .btn { flex: 1; }
 
-        .fg { margin-bottom: 10px; }
-        .fg label { display: block; font-size: 0.72rem; font-weight: 700; color: #475569; text-transform: uppercase; margin-bottom: 3px; }
-        .fg input, .fg select, .fg textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 0.88rem; }
-
         .item { border-bottom: 1px solid #e2e8f0; padding: 10px 0; font-size: 0.85rem; }
         .item:last-child { border-bottom: none; }
         .item strong { color: #0f3d6e; }
@@ -61,7 +57,7 @@
 </header>
 
 <div class="container">
-    <!-- Escáner de cámara -->
+    <!-- 1. Escáner de cámara -->
     <div class="card">
         <div class="card-body">
             <div id="reader"></div>
@@ -73,7 +69,7 @@
         </div>
     </div>
 
-    <!-- Vista previa idéntica a equipo_qr.php -->
+    <!-- 2. Ficha de solo lectura (sin formulario) -->
     <div class="card" id="vistaFicha" style="display:none;">
         <div class="qr-card-header">
             <div>
@@ -96,15 +92,9 @@
                     <label>Marca / Modelo</label>
                     <span id="v_marca_mod">-</span>
                 </div>
-               <div class="fg">
-                    <label>Condición</label>
-                    <select id="f_condicion" onchange="actualizarVista()">
-                        <option value="">-- Mantener actual --</option>
-                        <option value="Operativo">Operativo</option>
-                        <option value="En Mantenimiento">En Mantenimiento</option>
-                        <option value="Dañado">Dañado</option>
-                        <option value="Desincorporado">Desincorporado</option>
-                    </select>
+                <div class="qr-field">
+                    <label>Estado</label>
+                    <span id="v_estado">-</span>
                 </div>
             </div>
 
@@ -124,7 +114,7 @@
                     <span id="v_personal">-</span>
                 </div>
                 <div class="qr-field">
-                    <label>Responsable (Despacho y/o CED) </label>
+                    <label>Responsable (Despacho y/o CED)</label>
                     <span id="v_responsable">-</span>
                 </div>
             </div>
@@ -143,17 +133,15 @@
                     <span id="v_obstec">-</span>
                 </div>
             </div>
+
+            <div class="btn-row" style="margin-top:16px;">
+                <button class="btn btn-ok" onclick="guardarEnCola()">➕ Guardar en la cola local</button>
+                <button class="btn btn-muted" style="flex:0 0 auto;" onclick="limpiarVista()">Descartar</button>
+            </div>
         </div>
     </div>
 
-    <!-- Formulario con todos los datos para confirmar / guardar en cola -->
-    
-
-            <button class="btn btn-ok" style="width:100%; margin-top:4px;" onclick="guardarEnCola()">➕ Guardar en la cola local</button>
-        </div>
-    </div>
-
-    <!-- Lista acumulada y exportación -->
+    <!-- 3. Lista acumulada y descarga CSV -->
     <div class="card">
         <div class="card-body">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -174,6 +162,7 @@
 const STORAGE_KEY = 'cnd_qr_cola_offline';
 let html5QrCode = null;
 let cola = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let equipoActual = null;
 
 function claseCondicion(cond) {
     const c = (cond || '').toLowerCase().trim();
@@ -195,42 +184,39 @@ function mostrarAviso(texto) {
     setTimeout(() => { el.className = 'msg'; }, 3500);
 }
 
+function limpiarVista() {
+    equipoActual = null;
+    document.getElementById('vistaFicha').style.display = 'none';
+}
+
 function actualizarVista() {
-    const bien = document.getElementById('f_bien').value.trim();
-    const serial = document.getElementById('f_serial').value.trim();
-    const tipo = document.getElementById('f_tipo').value.trim();
-    const marcaMod = document.getElementById('f_marca_mod').value.trim();
-    const cond = document.getElementById('f_condicion').value.trim();
-    const estado = document.getElementById('f_estado').value.trim();
-    const despacho = document.getElementById('f_despacho').value.trim();
-    const ced = document.getElementById('f_ced').value.trim();
-    const personal = document.getElementById('f_personal').value.trim();
-    const resp = document.getElementById('f_responsable').value.trim();
-    const obs = document.getElementById('f_obs').value.trim();
-    const obstec = document.getElementById('f_obstec').value.trim();
+    if (!equipoActual) {
+        document.getElementById('vistaFicha').style.display = 'none';
+        return;
+    }
 
-    const hayDatos = bien || serial || tipo || marcaMod;
-    document.getElementById('vistaFicha').style.display = hayDatos ? 'block' : 'none';
+    const eq = equipoActual;
+    document.getElementById('vistaFicha').style.display = 'block';
 
-    document.getElementById('v_titulo').textContent = bien || (serial ? 'S/B - ' + serial : 'S/B');
+    document.getElementById('v_titulo').textContent = eq.bien || (eq.serial ? 'S/B - ' + eq.serial : 'S/B');
     const badge = document.getElementById('v_badge_cond');
-    badge.textContent = cond || 'Sin definir';
-    badge.className = 'badge ' + claseCondicion(cond);
+    badge.textContent = eq.condicion || 'Sin definir';
+    badge.className = 'badge ' + claseCondicion(eq.condicion);
 
-    document.getElementById('v_tipo').textContent = tipo || 'No especificado';
-    document.getElementById('v_serial').textContent = serial || 'No especificado';
-    document.getElementById('v_marca_mod').textContent = marcaMod || 'No especificado';
-    document.getElementById('v_estado').textContent = estado || 'Asignado';
-    document.getElementById('v_despacho').textContent = despacho || 'Sin asignar';
-    document.getElementById('v_ced').textContent = ced || 'Almacén / Sin CED';
-    document.getElementById('v_personal').textContent = personal || 'Sin asignar';
-    document.getElementById('v_responsable').textContent = resp || 'Sin asignar';
+    document.getElementById('v_tipo').textContent = eq.tipo || 'No especificado';
+    document.getElementById('v_serial').textContent = eq.serial || (eq.token ? eq.token.slice(0, 12) + '...' : 'No especificado');
+    document.getElementById('v_marca_mod').textContent = eq.marca_modelo || 'No especificado';
+    document.getElementById('v_estado').textContent = eq.estado || 'Asignado';
+    document.getElementById('v_despacho').textContent = eq.despacho || 'Sin asignar';
+    document.getElementById('v_ced').textContent = eq.ced || 'Almacén / Sin CED';
+    document.getElementById('v_personal').textContent = eq.personal || 'Sin asignar';
+    document.getElementById('v_responsable').textContent = eq.responsable || 'Sin asignar';
 
-    document.getElementById('v_bloque_obs').style.display = obs ? 'block' : 'none';
-    document.getElementById('v_obs').textContent = obs;
+    document.getElementById('v_bloque_obs').style.display = eq.nota ? 'block' : 'none';
+    document.getElementById('v_obs').textContent = eq.nota || '';
 
-    document.getElementById('v_bloque_obstec').style.display = obstec ? 'block' : 'none';
-    document.getElementById('v_obstec').textContent = obstec;
+    document.getElementById('v_bloque_obstec').style.display = eq.obs_tecnicas ? 'block' : 'none';
+    document.getElementById('v_obstec').textContent = eq.obs_tecnicas || '';
 }
 
 function leerCampo(texto, regex) {
@@ -239,54 +225,45 @@ function leerCampo(texto, regex) {
 }
 
 function extraerDatosQR(texto) {
-    let token = '', bien = '', serial = '', tipo = '', marcaMod = '', cond = '', estado = '', despacho = '', ced = '', personal = '', resp = '', obs = '', obstec = '';
+    let token = '', bien = '', serial = '', tipo = '', marca_modelo = '', condicion = '', estado = '', despacho = '', ced = '', personal = '', responsable = '', nota = '', obs_tecnicas = '';
 
     if (texto.includes('token=')) {
         const m = texto.match(/token=([a-zA-Z0-9]+)/);
         if (m) token = m[1];
     } else {
-        bien     = leerCampo(texto, /Bien:\s*(.+)/i);
-        serial   = leerCampo(texto, /Serial:\s*(.+)/i);
-        tipo     = leerCampo(texto, /Tipo:\s*(.+)/i);
-        marcaMod = leerCampo(texto, /Marca\/Mod:\s*(.+)/i);
-        cond     = leerCampo(texto, /Condici[oó]n:\s*(.+)/i);
-        estado   = leerCampo(texto, /Estado:\s*(.+)/i);
-        despacho = leerCampo(texto, /Despacho:\s*(.+)/i);
-        ced      = leerCampo(texto, /CED:\s*(.+)/i);
-        personal = leerCampo(texto, /Asignado:\s*(.+)/i);
-        resp     = leerCampo(texto, /Responsable:\s*(.+)/i);
-        obs      = leerCampo(texto, /Observaci[oó]n:\s*(.+)/i);
-        obstec   = leerCampo(texto, /Obs\.?\s*T[eé]cnica[s]?:\s*(.+)/i);
+        bien         = leerCampo(texto, /Bien:\s*(.+)/i);
+        serial       = leerCampo(texto, /Serial:\s*(.+)/i);
+        tipo         = leerCampo(texto, /Tipo:\s*(.+)/i);
+        marca_modelo = leerCampo(texto, /Marca\/Mod:\s*(.+)/i);
+        condicion    = leerCampo(texto, /Condici[oó]n:\s*(.+)/i);
+        estado       = leerCampo(texto, /Estado:\s*(.+)/i);
+        despacho     = leerCampo(texto, /Despacho:\s*(.+)/i);
+        ced          = leerCampo(texto, /CED:\s*(.+)/i);
+        personal     = leerCampo(texto, /Asignado:\s*(.+)/i);
+        responsable  = leerCampo(texto, /Responsable:\s*(.+)/i);
+        nota         = leerCampo(texto, /Observaci[oó]n:\s*(.+)/i);
+        obs_tecnicas = leerCampo(texto, /Obs\.?\s*T[eé]cnica[s]?:\s*(.+)/i);
         if (!serial && !bien) serial = texto.trim();
     }
 
-    document.getElementById('f_token').value = token;
-    document.getElementById('f_bien').value = (bien === 'S/B') ? '' : bien;
-    document.getElementById('f_serial').value = serial;
-    document.getElementById('f_tipo').value = tipo;
-    document.getElementById('f_marca_mod').value = marcaMod;
-    document.getElementById('f_estado').value = estado;
-    document.getElementById('f_despacho').value = despacho;
-    document.getElementById('f_ced').value = ced;
-    document.getElementById('f_personal').value = personal;
-    document.getElementById('f_responsable').value = resp;
-    document.getElementById('f_obs').value = obs;
-    document.getElementById('f_obstec').value = obstec;
-
-    // Seleccionar condición si coincide
-    const selCond = document.getElementById('f_condicion');
-    selCond.value = '';
-    if (cond) {
-        const lower = cond.toLowerCase();
-        Array.from(selCond.options).forEach(opt => {
-            if (opt.value && opt.value.toLowerCase() === lower) {
-                selCond.value = opt.value;
-            }
-        });
-    }
+    equipoActual = {
+        token,
+        bien: (bien === 'S/B') ? '' : bien,
+        serial,
+        tipo,
+        marca_modelo,
+        condicion,
+        estado,
+        despacho,
+        ced,
+        personal,
+        responsable,
+        nota,
+        obs_tecnicas
+    };
 
     actualizarVista();
-    mostrarAviso('✅ QR leído. Revisa la ficha arriba y guarda en la cola.');
+    mostrarAviso('✅ QR leído. Revisa la información y presiona Guardar.');
 }
 
 function iniciarCamara() {
@@ -318,39 +295,25 @@ function detenerCamara() {
 }
 
 function guardarEnCola() {
-    const token = document.getElementById('f_token').value.trim();
-    const bien = document.getElementById('f_bien').value.trim();
-    const serial = document.getElementById('f_serial').value.trim();
-    const condicion = document.getElementById('f_condicion').value;
-    const nota = document.getElementById('f_obs').value.trim();
-    const tipo = document.getElementById('f_tipo').value.trim();
-    const marca_modelo = document.getElementById('f_marca_mod').value.trim();
-    const estado = document.getElementById('f_estado').value.trim();
-    const despacho = document.getElementById('f_despacho').value.trim();
-    const ced = document.getElementById('f_ced').value.trim();
-    const personal = document.getElementById('f_personal').value.trim();
-    const responsable = document.getElementById('f_responsable').value.trim();
-    const obs_tecnicas = document.getElementById('f_obstec').value.trim();
-
-    if (!token && !bien && !serial) {
-        alert('Escanea un QR o ingresa al menos el Serial o Bien Nacional.');
+    if (!equipoActual || (!equipoActual.token && !equipoActual.bien && !equipoActual.serial)) {
+        alert('Primero escanea un código QR.');
         return;
     }
 
     const ahora = new Date();
     const fecha = ahora.getFullYear() + '-' +
-        String(ahora.getMonth()+1).padStart(2,'0') + '-' +
-        String(ahora.getDate()).padStart(2,'0') + ' ' +
-        String(ahora.getHours()).padStart(2,'0') + ':' +
-        String(ahora.getMinutes()).padStart(2,'0') + ':' +
-        String(ahora.getSeconds()).padStart(2,'0');
+        String(ahora.getMonth() + 1).padStart(2, '0') + '-' +
+        String(ahora.getDate()).padStart(2, '0') + ' ' +
+        String(ahora.getHours()).padStart(2, '0') + ':' +
+        String(ahora.getMinutes()).padStart(2, '0') + ':' +
+        String(ahora.getSeconds()).padStart(2, '0');
 
-    cola.unshift({ fecha, token, bien, serial, condicion, nota, tipo, marca_modelo, estado, despacho, ced, personal, responsable, obs_tecnicas });
+    cola.unshift({
+        fecha,
+        ...equipoActual
+    });
     guardarStorage();
-
-    ['f_token','f_bien','f_serial','f_tipo','f_marca_mod','f_condicion','f_estado','f_despacho','f_ced','f_personal','f_responsable','f_obs','f_obstec']
-        .forEach(id => { document.getElementById(id).value = ''; });
-    actualizarVista();
+    limpiarVista();
     mostrarAviso('💾 Guardado en la cola local.');
 }
 
