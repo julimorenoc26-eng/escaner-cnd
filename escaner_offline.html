@@ -96,9 +96,15 @@
                     <label>Marca / Modelo</label>
                     <span id="v_marca_mod">-</span>
                 </div>
-                <div class="qr-field">
-                    <label>Estado de Asignación</label>
-                    <span id="v_estado">-</span>
+               <div class="fg">
+                    <label>Condición</label>
+                    <select id="f_condicion" onchange="actualizarVista()">
+                        <option value="">-- Mantener actual --</option>
+                        <option value="Operativo">Operativo</option>
+                        <option value="En Mantenimiento">En Mantenimiento</option>
+                        <option value="Dañado">Dañado</option>
+                        <option value="Desincorporado">Desincorporado</option>
+                    </select>
                 </div>
             </div>
 
@@ -118,7 +124,7 @@
                     <span id="v_personal">-</span>
                 </div>
                 <div class="qr-field">
-                    <label>Responsable</label>
+                    <label>Responsable (Despacho y/o CED) </label>
                     <span id="v_responsable">-</span>
                 </div>
             </div>
@@ -141,69 +147,7 @@
     </div>
 
     <!-- Formulario con todos los datos para confirmar / guardar en cola -->
-    <div class="card">
-        <div class="card-body">
-            <h3 style="margin:0 0 10px; font-size:0.95rem; color:#0f3d6e;">📝 Datos del Equipo / Guardar en Cola</h3>
-            <input type="hidden" id="f_token">
-
-            <div class="qr-grid">
-                <div class="fg">
-                    <label>Bien Nacional</label>
-                    <input type="text" id="f_bien" placeholder="Ej: 7-01-337" oninput="actualizarVista()">
-                </div>
-                <div class="fg">
-                    <label>Serial</label>
-                    <input type="text" id="f_serial" placeholder="Ej: ABC12345" oninput="actualizarVista()">
-                </div>
-                <div class="fg">
-                    <label>Tipo de Equipo</label>
-                    <input type="text" id="f_tipo" placeholder="Ej: CPU, MONITOR" oninput="actualizarVista()">
-                </div>
-                <div class="fg">
-                    <label>Marca / Modelo</label>
-                    <input type="text" id="f_marca_mod" placeholder="Ej: Dell OptiPlex 5040" oninput="actualizarVista()">
-                </div>
-                <div class="fg">
-                    <label>Condición</label>
-                    <select id="f_condicion" onchange="actualizarVista()">
-                        <option value="">-- Mantener actual --</option>
-                        <option value="Operativo">Operativo</option>
-                        <option value="En Mantenimiento">En Mantenimiento</option>
-                        <option value="Dañado">Dañado</option>
-                        <option value="Desincorporado">Desincorporado</option>
-                    </select>
-                </div>
-                <div class="fg">
-                    <label>Estado de Asignación</label>
-                    <input type="text" id="f_estado" placeholder="Ej: Asignado / Almacén" oninput="actualizarVista()">
-                </div>
-                <div class="fg">
-                    <label>Despacho / Región</label>
-                    <input type="text" id="f_despacho" placeholder="Ej: Central" oninput="actualizarVista()">
-                </div>
-                <div class="fg">
-                    <label>CED / Ubicación</label>
-                    <input type="text" id="f_ced" placeholder="Ej: CED La Guaira" oninput="actualizarVista()">
-                </div>
-                <div class="fg">
-                    <label>Personal Asignado</label>
-                    <input type="text" id="f_personal" placeholder="Nombre y cédula" oninput="actualizarVista()">
-                </div>
-                <div class="fg">
-                    <label>Responsable</label>
-                    <input type="text" id="f_responsable" placeholder="Nombre o cédula" oninput="actualizarVista()">
-                </div>
-            </div>
-
-            <div class="fg">
-                <label>Observación</label>
-                <textarea id="f_obs" rows="2" placeholder="Observación general o nota en sitio..." oninput="actualizarVista()"></textarea>
-            </div>
-
-            <div class="fg">
-                <label>Observaciones Técnicas</label>
-                <textarea id="f_obstec" rows="2" placeholder="Detalles técnicos encontrados..." oninput="actualizarVista()"></textarea>
-            </div>
+    
 
             <button class="btn btn-ok" style="width:100%; margin-top:4px;" onclick="guardarEnCola()">➕ Guardar en la cola local</button>
         </div>
